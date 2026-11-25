@@ -57,7 +57,7 @@ const FILES: Record<string, string> = {
 async function cookieDownload(book: string): Promise<Response> {
   const access = verify((await cookies()).get(COOKIE)?.value);
   const courses = (academy as { courses: { slug: string; ebooks?: string[] }[] }).courses;
-  const ok = access.s.includes("all") || courses.some((c) => (c.ebooks || []).includes(book) && canRead(access, c.slug));
+  const ok = access.s.includes("all") || access.s.includes(`ebook:${book}`) || courses.some((c) => (c.ebooks || []).includes(book) && canRead(access, c.slug));
   if (!ok || !FILES[book]) return new Response("Buy the course or the ebook to download this.", { status: 402 });
   const p = path.join(process.cwd(), FILES[book]);
   if (!fs.existsSync(p)) return new Response("File missing.", { status: 500 });
@@ -69,7 +69,6 @@ async function cookieDownload(book: string): Promise<Response> {
 const BONUSES: Record<string, string> = {
   glossary: "content/ebooks/bonuses/pip-insight-glossary.pdf",
   cheatsheet: "content/ebooks/bonuses/pip-insight-levels-cheatsheet.pdf",
-  quickstart: "content/ebooks/bonuses/pip-insight-journal-quickstart.pdf",
 };
 
 export async function GET(request: Request) {
@@ -131,7 +130,7 @@ export async function GET(request: Request) {
     } }).catch(() => {});
   }
   const fname = bonus
-    ? path.basename(rel)
+    ? `Trading-Foundry-${bonus}.pdf`
     : `Trading-Foundry-${slug}.pdf`;
   return new Response(fs.readFileSync(p), {
     headers: {

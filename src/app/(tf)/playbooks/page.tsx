@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export default async function Playbooks({ searchParams }: { searchParams: Promise<{ purchased?: string; session_id?: string }> }) {
   const sp = await searchParams;
   const access = verify((await cookies()).get(COOKIE)?.value);
-  const mine = new Set(COURSES.filter((c) => canRead(access, c.slug)).flatMap((c) => c.ebooks || []));
+  const mine = new Set([...COURSES.filter((c) => canRead(access, c.slug)).flatMap((c) => c.ebooks || []), ...access.s.filter((x) => x.startsWith('ebook:')).map((x) => x.slice(6))]);
   const bought = sp.purchased && sp.session_id ? PLAYBOOKS.find((p) => p.slug === sp.purchased) : undefined;
   return (
     <main className="tf-page">
@@ -41,14 +41,14 @@ export default async function Playbooks({ searchParams }: { searchParams: Promis
             <h3>{p.title}</h3>
             <p>{p.strategy}</p>
             <div className="foot"><span className="price" style={{ fontSize: 24 }}>{gbp(p.price)}</span>
-              {access.p ? <a className="btn btn-ink" href={`/api/ebook/download?session_id=${encodeURIComponent(access.p)}&book=${p.slug}`}>Download ↓</a> : mine.has(p.slug) ? <a className="btn btn-ink" href={`/api/ebook/download?book=${p.slug}`}>Download ↓</a> : <BuyButton kind="ebook" slug={p.slug} label="Buy & download" className="btn btn-ink" />}</div>
+              {access.p ? <a className="btn btn-ink" href={`/api/ebook/download?session_id=${encodeURIComponent(access.p)}&book=${p.slug}`}>Download ↓</a> : (access.s.includes('all') || mine.has(p.slug)) ? <a className="btn btn-ink" href={`/api/ebook/download?book=${p.slug}`}>Download ↓</a> : <BuyButton kind="ebook" slug={p.slug} label="Buy & download" className="btn btn-ink" />}</div>
           </div>))}</div>
         <div className="tiers" style={{ gridTemplateColumns: '1fr', maxWidth: 760, margin: '90px auto 0' }}>
           <div className="tier best" style={{ transform: 'none' }}><div className="k" style={{ color: 'var(--gold)' }}>ALL-ACCESS PASS</div><div className="price">£149</div>
             <ul><li>Every playbook here, plus every future one</li><li>All 8 paid courses, plus the free one</li><li>Every ebook a course includes, and every one sold on its own</li><li>Lifetime access, one payment</li></ul>
             {access.s.includes('all') ? <span className="pill g">YOU HAVE THE PASS</span> : <BuyButton kind="pass" label={<>Get the All-Access Pass <span className="arr">→</span></>} />}</div>
         </div>
-        <p className="disclaim">Education only, not financial advice. Instant digital delivery; 30-day no-quibble refund. Playbook downloads can be re-opened from the link on this page or in your Stripe receipt.</p>
+        <p className="disclaim">Education only, not financial advice. Instant digital delivery; 30-day no-quibble refund. Your downloads stay on this page in the browser you paid in, and you can restore your access on any other device.</p>
       </div></section>
     </main>
   );

@@ -17,6 +17,17 @@ export function DrillsAndProgress({ course, lesson }: { course: string; lesson: 
         if (img.dataset.reveal) img.src = img.dataset.reveal; ans.hidden = false; };
       f.addEventListener('click', h); return () => f.removeEventListener('click', h);
     });
+    // Tap a chart to see it full screen (helps on phones). Drill charts keep their own click.
+    const zoom = (e: Event) => {
+      const img = (e.target as HTMLElement).closest('.prose figure.fig:not([data-drill]) img') as HTMLImageElement | null; if (!img) return;
+      const box = document.createElement('div'); box.className = 'lzoom'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', img.alt || 'Chart');
+      const big = document.createElement('img'); big.src = img.currentSrc || img.src; big.alt = img.alt; box.appendChild(big);
+      const hint = document.createElement('span'); hint.textContent = window.matchMedia('(max-width:700px) and (orientation:portrait)').matches ? 'Swipe to move · tap to close' : 'Tap to close'; box.appendChild(hint);
+      const close = () => { box.remove(); document.removeEventListener('keydown', key); };
+      const key = (k: KeyboardEvent) => { if (k.key === 'Escape') close(); };
+      box.addEventListener('click', close); document.addEventListener('keydown', key); document.body.appendChild(box);
+    };
+    document.addEventListener('click', zoom); offs.push(() => document.removeEventListener('click', zoom));
     const p = load();
     document.querySelectorAll('[data-lesson-tick]').forEach((el) => { if (p[`${course}/${(el as HTMLElement).dataset.lessonTick}`]) el.classList.add('ok'); });
     return () => offs.forEach((o) => o());

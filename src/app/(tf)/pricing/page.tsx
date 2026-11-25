@@ -6,7 +6,7 @@ import { COURSES, TOTALS } from '../../../lib/academy';
 import { PLAYBOOKS, gbp, MIN_PRICE } from '../../../lib/playbooks';
 import { COOKIE, verify } from '../../../lib/access';
 
-export const metadata: Metadata = { title: 'Pricing', description: 'Pay once, keep it. Single courses, playbooks, or the All-Access Pass. No subscriptions.' };
+export const metadata: Metadata = { title: 'Pricing', description: 'Pay once, keep it. Single courses, playbooks, or the All-Access Pass, each for one payment.' };
 export const dynamic = 'force-dynamic';
 
 export default async function Pricing() {
@@ -18,7 +18,7 @@ export default async function Pricing() {
       <section className="phero"><video autoPlay muted loop playsInline src="/media/hero_broll.mp4" aria-hidden="true" /><div className="wrap">
         <div className="k" style={{ color: 'var(--gold)' }}>PRICING</div>
         <h1 className="d">Pay once<span className="g">.</span> Keep it<span className="g">.</span></h1><span className="bar" />
-        <p>No subscriptions, no countdown timers, no fake discounts. One-off prices with lifetime access, and a 30-day refund if it isn&apos;t for you.</p>
+        <p>Courses and playbooks are yours for one payment. No countdown timers, no fake discounts. One-off prices with lifetime access, and a 30-day refund if it isn&apos;t for you.</p>
       </div></section>
       <section className="cream"><div className="wrap">
         <div className="tiers">
